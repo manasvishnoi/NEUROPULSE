@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroPulse — Companion App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="2"/>
+            <path d="M4 14 H9 L11 9 L14 19 L17 11 L19 14 H24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">NeuroPulse</div>
+          <div class="brand-sub">Companion</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Primary">
+        <button class="tab active" data-tab="patient" role="tab" aria-selected="true">Patient</button>
+        <button class="tab" data-tab="caregiver" role="tab" aria-selected="false">Caregiver</button>
+        <button class="tab" data-tab="doctor" role="tab" aria-selected="false">Doctor</button>
+        <button class="tab" data-tab="ngo" role="tab" aria-selected="false">NGO Admin</button>
+      </nav>
+
+      <div class="user-chip">
+        <div class="avatar">MS</div>
+        <div class="user-meta">
+          <div class="user-name">Meera Sharma</div>
+          <div class="user-role">Patient</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ========== PATIENT DASHBOARD ========== -->
+    <section class="view active" id="view-patient">
+      <div class="greeting">
+        <h1 class="page-title">Good afternoon, Meera</h1>
+        <p class="page-sub">Here's a calm look at how your day is going.</p>
+      </div>
+
+      <!-- Device Status -->
+      <div class="card device-card">
+        <div class="device-left">
+          <div class="device-indicator"><span class="pulse-dot"></span></div>
+          <div>
+            <div class="device-title">NeuroPulse Connected</div>
+            <div class="device-meta">Device NP-2026-0042 · Last sync 2 min ago</div>
+          </div>
+        </div>
+        <div class="device-right">
+          <div class="battery">
+            <div class="battery-bar"><span style="width:87%"></span></div>
+            <div class="battery-label">Battery 87%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Vitals -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Today's Vitals</h2>
+          <span class="chip chip-sage">All normal</span>
+        </div>
+
+        <div class="vitals-grid">
+          <div class="vital">
+            <div class="vital-label">Heart Rate</div>
+            <div class="vital-value">78 <span class="unit">bpm</span></div>
+            <div class="vital-chart-wrap">
+              <canvas id="hrChart"></canvas>
+            </div>
+            <div class="vital-foot">Resting range today</div>
+          </div>
+
+          <div class="vital">
+            <div class="vital-label">Motion Baseline</div>
+            <div class="vital-value vital-word">Normal</div>
+            <div class="bar-mini">
+              <span class="seg active"></span>
+              <span class="seg active"></span>
+              <span class="seg active"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+            </div>
+            <div class="vital-foot">Steady activity · no tremor detected</div>
+          </div>
+
+          <div class="vital">
+            <div class="vital-label">GSR</div>
+            <div class="vital-value vital-word">Stable</div>
+            <div class="gsr-wave">
+              <svg viewBox="0 0 120 40" preserveAspectRatio="none">
+                <path d="M0 20 Q 10 10, 20 20 T 40 20 T 60 20 T 80 20 T 100 20 T 120 20" stroke="currentColor" stroke-width="2" fill="none"/>
+              </svg>
+            </div>
+            <div class="vital-foot">Skin conductance within baseline</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Events -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Recent Events</h2>
+          <span class="muted">Past 60 days</span>
+        </div>
+        <ul class="timeline" id="timeline">
+          <!-- injected by JS -->
+        </ul>
+      </div>
+
+      <!-- Simulate button -->
+      <div class="simulate-wrap">
+        <button class="btn btn-coral btn-large" id="simulateBtn">
+          <span class="btn-icon">🚨</span>
+          Simulate Seizure Event
+        </button>
+        <div class="simulate-note">Demo only — triggers the full alert flow without contacting real caregivers.</div>
+      </div>
+    </section>
+
+    <!-- ========== CAREGIVER VIEW ========== -->
+    <section class="view" id="view-caregiver">
+      <div class="greeting">
+        <h1 class="page-title">Meera's Circle</h1>
+        <p class="page-sub">Signed in as Sushila Sharma · Mother</p>
+      </div>
+
+      <div class="card status-card status-safe">
+        <div class="status-left">
+          <div class="status-icon">✓</div>
+          <div>
+            <div class="status-title">Meera is safe</div>
+            <div class="status-sub">Last activity 2 min ago · Heart rate 78 bpm</div>
+          </div>
+        </div>
+        <div class="status-right">
+          <button class="btn btn-ghost">Check in</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Current Location</h2>
+          <span class="chip chip-lav">Live</span>
+        </div>
+        <div class="map-placeholder">
+          <div class="map-grid"></div>
+          <div class="map-pin">
+            <div class="map-pin-dot"></div>
+            <div class="map-pin-ring"></div>
+          </div>
+          <div class="map-label">
+            <div class="map-place">📍 Hauz Khas, South Delhi</div>
+            <div class="map-coord">28.5494° N, 77.2001° E</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Care Circle</h2>
+            <span class="muted">3 paired</span>
+          </div>
+          <ul class="people-list">
+            <li>
+              <div class="person-avatar avatar-lav">SS</div>
+              <div class="person-meta">
+                <div class="person-name">Sushila Sharma</div>
+                <div class="person-role">Mother · Primary caregiver · Dehradun</div>
+              </div>
+              <span class="chip chip-sage small">Primary</span>
+            </li>
+            <li>
+              <div class="person-avatar avatar-lav">AS</div>
+              <div class="person-meta">
+                <div class="person-name">Aarav Sharma</div>
+                <div class="person-role">Brother · Secondary · Delhi</div>
+              </div>
+              <span class="chip chip-lav small">Secondary</span>
+            </li>
+            <li>
+              <div class="person-avatar avatar-plum">AV</div>
+              <div class="person-meta">
+                <div class="person-name">Dr. Anand Verma</div>
+                <div class="person-role">Neurologist · AIIMS Delhi</div>
+              </div>
+              <span class="chip chip-plum small">Clinician</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Recent Alerts</h2>
+            <span class="muted">Last 5</span>
+          </div>
+          <ul class="alerts-list" id="alertsList">
+            <li>
+              <div class="alert-dot"></div>
+              <div class="alert-body">
+                <div class="alert-title">Seizure alert · Resolved</div>
+                <div class="alert-sub">Apr 18, 2026 · 02:17 AM · 1m 43s</div>
+              </div>
+              <span class="chip chip-sage small">Resolved</span>
+            </li>
+            <li>
+              <div class="alert-dot"></div>
+              <div class="alert-body">
+                <div class="alert-title">Low battery warning</div>
+                <div class="alert-sub">Apr 10, 2026 · 09:42 PM</div>
+              </div>
+              <span class="chip chip-lav small">Info</span>
+            </li>
+            <li>
+              <div class="alert-dot"></div>
+              <div class="alert-body">
+                <div class="alert-title">Seizure alert · Resolved</div>
+                <div class="alert-sub">Mar 22, 2026 · 11:08 PM · 2m 10s</div>
+              </div>
+              <span class="chip chip-sage small">Resolved</span>
+            </li>
+            <li>
+              <div class="alert-dot"></div>
+              <div class="alert-body">
+                <div class="alert-title">Check-in missed</div>
+                <div class="alert-sub">Mar 15, 2026 · 08:00 AM</div>
+              </div>
+              <span class="chip chip-lav small">Info</span>
+            </li>
+            <li>
+              <div class="alert-dot"></div>
+              <div class="alert-body">
+                <div class="alert-title">Seizure alert · Resolved</div>
+                <div class="alert-sub">Mar 5, 2026 · 04:30 AM · 45s</div>
+              </div>
+              <span class="chip chip-sage small">Resolved</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== DOCTOR PORTAL ========== -->
+    <section class="view" id="view-doctor">
+      <div class="greeting doctor-head">
+        <div>
+          <h1 class="page-title">Patient: Meera Sharma</h1>
+          <p class="page-sub">24 · Architecture Student · Delhi · Device NP-2026-0042</p>
+        </div>
+        <div class="doctor-tags">
+          <span class="chip chip-plum">Epilepsy · Generalized</span>
+          <span class="chip chip-lav">Under care since Feb 2026</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Seizure Log</h2>
+          <span class="muted">3 recorded events</span>
+        </div>
+        <div class="table-wrap">
+          <table class="seizure-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Duration</th>
+                <th>HR Peak</th>
+                <th>Location</th>
+              </tr>
+            </thead>
+            <tbody id="seizureTable">
+              <tr>
+                <td>Apr 18, 2026</td>
+                <td>02:17 AM</td>
+                <td>Generalized tonic-clonic</td>
+                <td>1m 43s</td>
+                <td>158 bpm</td>
+                <td>Hauz Khas, Delhi</td>
+              </tr>
+              <tr>
+                <td>Mar 22, 2026</td>
+                <td>11:08 PM</td>
+                <td>Generalized tonic-clonic</td>
+                <td>2m 10s</td>
+                <td>164 bpm</td>
+                <td>Hauz Khas, Delhi</td>
+              </tr>
+              <tr>
+                <td>Mar 5, 2026</td>
+                <td>04:30 AM</td>
+                <td>Focal</td>
+                <td>45s</td>
+                <td>142 bpm</td>
+                <td>Hauz Khas, Delhi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Medication Tracker</h2>
+            <span class="chip chip-sage small">On track</span>
+          </div>
+          <div class="med-row">
+            <div class="med-pill">
+              <div class="med-pill-dot"></div>
+            </div>
+            <div class="med-body">
+              <div class="med-name">Levetiracetam 500 mg</div>
+              <div class="med-sched">Twice daily · Morning & Night</div>
+            </div>
+          </div>
+          <div class="adherence">
+            <div class="adherence-head">
+              <span>Adherence · this month</span>
+              <span class="adherence-value">87%</span>
+            </div>
+            <div class="adherence-bar">
+              <span style="width:87%"></span>
+            </div>
+          </div>
+          <div class="med-foot">Last dose taken · Today 8:02 AM</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Care Summary</h2>
+          </div>
+          <ul class="kv-list">
+            <li><span>Primary Neurologist</span><strong>Dr. Anand Verma</strong></li>
+            <li><span>Facility</span><strong>AIIMS Delhi</strong></li>
+            <li><span>Emergency Contact</span><strong>Sushila Sharma</strong></li>
+            <li><span>Last Review</span><strong>Apr 2, 2026</strong></li>
+            <li><span>Next Review</span><strong>May 7, 2026</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="export-wrap">
+        <button class="btn btn-plum btn-large" id="exportBtn">
+          <span class="btn-icon">📄</span>
+          Export Medical Report (PDF)
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== NGO ADMIN ========== -->
+    <section class="view" id="view-ngo">
+      <div class="greeting">
+        <h1 class="page-title">NeuroPulse Foundation</h1>
+        <p class="page-sub">Deployment overview · April 2026</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Devices Deployed</div>
+          <div class="stat-value">247</div>
+          <div class="stat-trend up">▲ 18 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Patients</div>
+          <div class="stat-value">189</div>
+          <div class="stat-trend up">▲ 12 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Alerts This Month</div>
+          <div class="stat-value">23</div>
+          <div class="stat-trend">All resolved</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Response Rate</div>
+          <div class="stat-value">100<span class="unit">%</span></div>
+          <div class="stat-trend up">Every alert answered</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Deployments by State</h2>
+          <span class="muted">Active devices</span>
+        </div>
+        <div class="bar-chart-wrap">
+          <canvas id="ngoChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Field Partners</h2>
+          <span class="muted">Operational</span>
+        </div>
+        <ul class="partner-list">
+          <li><span class="partner-tag">Delhi</span> AIIMS Neurology Outreach</li>
+          <li><span class="partner-tag">UP</span> Banaras Epilepsy Initiative</li>
+          <li><span class="partner-tag">Maharashtra</span> KEM Hospital Program</li>
+          <li><span class="partner-tag">Karnataka</span> NIMHANS Bengaluru</li>
+          <li><span class="partner-tag">Tamil Nadu</span> Apollo Neuro Access</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Seizure Alert Overlay -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="overlay-inner">
+      <div class="alert-ring">
+        <div class="alert-ring-pulse"></div>
+        <div class="alert-ring-pulse d2"></div>
+        <div class="alert-ring-core">🚨</div>
+      </div>
+      <h1 class="alert-headline">SEIZURE DETECTED</h1>
+      <div class="alert-sub-head" id="alertTimer">Activating emergency protocol…</div>
+
+      <ul class="alert-steps" id="alertSteps"></ul>
+
+      <div class="alert-resolution" id="alertResolution"></div>
+
+      <button class="btn btn-light btn-large hidden" id="returnBtn">Return to Dashboard</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
